@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poly Bird: Siêu Hiệu Ứng & Lịch Sử Đấu</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: #050508;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        overflow: hidden;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+
+      .game-wrapper {
+        position: relative;
+        border: 3px solid #f26f21;
+        border-radius: 16px;
+        box-shadow: 0 0 50px rgba(242, 111, 33, 0.35);
+        background-color: #000;
+      }
+
+      canvas {
+        display: block;
+        transition: transform 0.05s ease;
+      }
+
+      /* MÀN HÌNH CHỜ / LOBBY NÂNG CẤP */
+      .ui-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at center, #1b110b 0%, #050508 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        transition: all 0.3s ease;
+        padding: 25px;
+        text-align: center;
+      }
+      .ui-overlay.hide {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1.05);
+      }
+
+      h1 {
+        font-size: 34px;
+        color: #f26f21;
+        letter-spacing: 2px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        text-shadow: 0 0 20px rgba(242, 111, 33, 0.5);
+      }
+      .sub-title {
+        color: #8e8e9d;
+        font-size: 12px;
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+      }
+
+      .main-layout {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        max-width: 460px;
+        justify-content: center;
+      }
+      .form-box {
+        background: rgba(22, 22, 30, 0.85);
+        border: 1px solid #2a2a35;
+        padding: 20px;
+        border-radius: 12px;
+        flex: 1;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      }
+
+      /* BẢNG LỊCH SỬ ĐẤU XỊN SÒ */
+      .history-box {
+        background: rgba(15, 15, 22, 0.9);
+        border: 1px solid #f26f21;
+        padding: 15px;
+        border-radius: 12px;
+        width: 180px;
+        max-height: 185px;
+        overflow-y: auto;
+        text-align: left;
+      }
+      .history-box h3 {
+        font-size: 12px;
+        color: #f26f21;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #333;
+        padding-bottom: 4px;
+      }
+      .history-item {
+        font-size: 11px;
+        padding: 4px 0;
+        border-bottom: 1px dashed #222;
+        display: flex;
+        justify-content: space-between;
+        color: #ccc;
+      }
+      .history-item:first-child {
+        color: #00ff88;
+        font-weight: bold;
+      } /* Highlight điểm cao nhất */
+
+      .input-group {
+        margin-bottom: 15px;
+        text-align: left;
+      }
+      .input-group label {
+        display: block;
+        font-size: 11px;
+        color: #8e8e9d;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .input-group input {
+        width: 100%;
+        padding: 10px 12px;
+        background: #121218;
+        border: 1px solid #333344;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 13px;
+        transition: all 0.2s;
+      }
+      .input-group input:focus {
+        outline: none;
+        border-color: #f26f21;
+      }
+
+      .btn-poly {
+        background: linear-gradient(135deg, #f26f21 0%, #ff8c42 100%);
+        color: #fff;
+        border: none;
+        padding: 12px 30px;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+        width: 100%;
+      }
+      .btn-poly:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(242, 111, 33, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div style="margin-bottom: 10px; text-align: center">
+      <h2 style="font-size: 14px; color: #444455; letter-spacing: 3px">
+        POLY FLAPPY ENGINE v4.0 - PREMIUM FX
+      </h2>
+    </div>
+
+    <div class="game-wrapper">
+      <div id="menu-screen" class="ui-overlay">
+        <h1 id="menu-title">POLY BIRD Pro</h1>
+        <div class="sub-title" id="menu-subtitle">
+          Hệ Thống Đồ Họa Ấn Tượng Khác Biệt
+        </div>
+
+        <div class="main-layout">
+          <div class="form-box">
+            <div class="input-group">
+              <label>Chiến Thần Ký Tên</label>
+              <input
+                type="text"
+                id="player-name"
+                placeholder="Nhập tên..."
+                value="Phuc"
+              />
+            </div>
+            <button class="btn-poly" onclick="launchGame()" id="menu-btn">
+              Kích Hoạt Bay
+            </button>
+          </div>
+
+          <div class="history-box">
+            <h3>🏆 Bảng Điểm</h3>
+            <div id="history-list">
+              <div style="font-size: 11px; color: #555">Chưa có dữ liệu...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="gameCanvas" width="500" height="600"></canvas>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const menuScreen = document.getElementById("menu-screen");
+      const menuTitle = document.getElementById("menu-title");
+      const menuSubtitle = document.getElementById("menu-subtitle");
+      const menuBtn = document.getElementById("menu-btn");
+      const historyList = document.getElementById("history-list");
+
+      let bird,
+        pipes,
+        particles,
+        shockwaves,
+        gameActive,
+        score,
+        frameCount,
+        animationId;
+      let pName = "Phuc";
+      let shakeIntensity = 0; // Quản lý hiệu ứng rung màn hình
+
+      // VẬT LÝ THÔNG THẢ SIÊU MƯỢT ĐÃ ĐƯỢC GIỮ NGUYÊN
+      const GRAVITY = 0.13;
+      const JUMP_FORCE = -4.0;
+      const PIPE_SPEED = 1.3;
+      const PIPE_SPAWN_RATE = 280;
+      const PIPE_GAP = 190;
+
+      // HIỆU ỨNG 1: SHOCKWAVE (VÒNG SÓNG NĂNG LƯỢNG KHI NHẢY)
+      class Shockwave {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.radius = 10;
+          this.maxRadius = 55;
+          this.alpha = 0.8;
+          this.speed = 2.5;
+        }
+        update() {
+          this.radius += this.speed;
+          this.alpha -= 0.025;
+        }
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.alpha;
+          ctx.strokeStyle = "#f26f21";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      class PolyBird {
+        constructor() {
+          this.x = 120;
+          this.y = 250;
+          this.radius = 14;
+          this.velocity = 0;
+        }
+        update() {
+          this.velocity += GRAVITY;
+          this.y += this.velocity;
+
+          // HIỆU ỨNG 2: NEON TRAIL (Vệt đuôi hạt sáng lập lánh ngẫu nhiên)
+          if (Math.random() < 0.3) {
+            particles.push(
+              new Particle(
+                this.x - 12,
+                this.y + (Math.random() - 0.5) * 8,
+                "rgba(242, 111, 33, 0.6)",
+                Math.random() * 4 + 1,
+              ),
+            );
+          }
+
+          if (
+            this.y + this.radius > canvas.height ||
+            this.y - this.radius < 0
+          ) {
+            triggerGameOver();
+          }
+        }
+        jump() {
+          this.velocity = JUMP_FORCE;
+          shockwaves.push(new Shockwave(this.x, this.y)); // Kích hoạt sóng vòng tròn
+        }
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          let angle = Math.min(
+            Math.PI / 5,
+            Math.max(-Math.PI / 9, this.velocity * 0.1),
+          );
+          ctx.rotate(angle);
+
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = "#f26f21";
+          ctx.fillStyle = "#f26f21";
+          ctx.beginPath();
+          ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 11px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(pName.charAt(0).toUpperCase(), 0, 4);
+          ctx.restore();
+        }
+      }
+
+      class Pipe {
+        constructor(x) {
+          this.x = x;
+          this.width = 70;
+          let minHeight = 60;
+          let maxHeight = canvas.height - PIPE_GAP - minHeight;
+          this.topHeight =
+            Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
+          this.bottomHeight = canvas.height - this.topHeight - PIPE_GAP;
+          this.passed = false;
+        }
+        update() {
+          this.x -= PIPE_SPEED;
+        }
+        draw() {
+          ctx.save();
+          ctx.fillStyle = "#16161c";
+          ctx.fillRect(this.x, 0, this.width, this.topHeight);
+          ctx.strokeStyle = "#f26f21";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(this.x, -5, this.width, this.topHeight + 5);
+
+          ctx.fillRect(
+            this.x,
+            canvas.height - this.bottomHeight,
+            this.width,
+            this.bottomHeight,
+          );
+          ctx.strokeRect(
+            this.x,
+            canvas.height - this.bottomHeight,
+            this.width,
+            this.bottomHeight + 5,
+          );
+
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.font = "11px Arial";
+          ctx.fillText("PASS MON", this.x + 8, 30);
+          ctx.restore();
+        }
+        checkCollision(bird) {
+          if (
+            bird.x + bird.radius > this.x &&
+            bird.x - bird.radius < this.x + this.width
+          ) {
+            if (
+              bird.y - bird.radius < this.topHeight ||
+              bird.y + bird.radius > canvas.height - this.bottomHeight
+            ) {
+              return true;
+            }
+          }
+          return false;
+        }
+      }
+
+      class Particle {
+        constructor(x, y, color, size) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.radius = size || Math.random() * 2 + 1;
+          this.vx = (Math.random() - 0.6) * 1.5;
+          this.vy = (Math.random() - 0.5) * 1.5;
+          this.alpha = 1;
+          this.decay = Math.random() * 0.02 + 0.015;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= this.decay;
+        }
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.alpha;
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // ĐIỀU KHIỂN SỰ KIỆN LẮNG NGHE CHUẨN XÁC
+      function handlerJump(e) {
+        if (e && e.code === "Space") e.preventDefault();
+        if (gameActive && bird) bird.jump();
+      }
+      window.addEventListener("keydown", handlerJump);
+      canvas.addEventListener("mousedown", () => {
+        if (gameActive) bird.jump();
+      });
+
+      // QUẢN LÝ LƯU TRỮ VÀ RENDER LỊCH SỬ CHƠI (LOCALSTORAGE)
+      function updateHistoryUI() {
+        let history =
+          JSON.parse(localStorage.getItem("poly_bird_history")) || [];
+        // Sắp xếp điểm số từ cao xuống thấp
+        history.sort((a, b) => b.score - a.score);
+
+        if (history.length === 0) {
+          historyList.innerHTML = `<div style="font-size:11px; color:#555;">Chưa có lượt chơi...</div>`;
+          return;
+        }
+
+        historyList.innerHTML = history
+          .slice(0, 5)
+          .map(
+            (item, idx) => `
+                <div class="history-item">
+                    <span>${idx + 1}. ${item.name}</span>
+                    <span style="color:#f26f21; font-weight:bold;">${item.score} đ</span>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function saveMatchRecord(name, finalScore) {
+        let history =
+          JSON.parse(localStorage.getItem("poly_bird_history")) || [];
+        history.push({ name: name, score: finalScore, date: Date.now() });
+        localStorage.setItem("poly_bird_history", JSON.stringify(history));
+        updateHistoryUI();
+      }
+
+      function launchGame() {
+        if (animationId) cancelAnimationFrame(animationId);
+        pName = document.getElementById("player-name").value.trim() || "Phuc";
+
+        bird = new PolyBird();
+        pipes = [new Pipe(canvas.width + 120)];
+        particles = [];
+        shockwaves = [];
+        score = 0;
+        frameCount = 0;
+        shakeIntensity = 0;
+        gameActive = true;
+
+        menuScreen.classList.add("hide");
+        loop();
+      }
+
+      function triggerGameOver() {
+        gameActive = false;
+        if (animationId) cancelAnimationFrame(animationId);
+
+        // LƯU KẾT QUẢ VÀO BẢNG ĐIỂM NGAY KHI THUA
+        saveMatchRecord(pName, score);
+
+        menuScreen.classList.remove("hide");
+        menuTitle.innerText = "CHƯA QUA MÔN!";
+        menuSubtitle.innerText = `Lần này bạn đạt được ${score} điểm. Hãy cố gắng lên!`;
+        document.getElementById("menu-btn").innerText = "Tái Đấu Ngay";
+      }
+
+      function loop() {
+        if (!gameActive) return;
+
+        // HIỆU ỨNG 3: NHỊP ĐẬP KHÔNG GIAN (MÀN HÌNH RUNG & CHỚP)
+        ctx.save();
+        if (shakeIntensity > 0) {
+          let dx = (Math.random() - 0.5) * shakeIntensity;
+          let dy = (Math.random() - 0.5) * shakeIntensity;
+          ctx.translate(dx, dy);
+          shakeIntensity *= 0.9; // Giảm dần cường độ rung theo thời gian
+        }
+
+        ctx.fillStyle = "#0c0c12";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Nền chữ chìm POLY
+        ctx.fillStyle = "rgba(242, 111, 33, 0.025)";
+        ctx.font = "bold 90px Arial Black";
+        ctx.textAlign = "center";
+        ctx.fillText("POLY", canvas.width / 2, canvas.height / 2 + 30);
+
+        // Cập nhật hạt bụi mờ bay
+        for (let i = particles.length - 1; i >= 0; i--) {
+          let p = particles[i];
+          p.update();
+          p.draw();
+          if (p.alpha <= 0) particles.splice(i, 1);
+        }
+
+        // Cập nhật vòng Shockwave năng lượng
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          let sw = shockwaves[i];
+          sw.update();
+          sw.draw();
+          if (sw.alpha <= 0 || sw.radius >= sw.maxRadius)
+            shockwaves.splice(i, 1);
+        }
+
+        bird.update();
+        bird.draw();
+
+        if (frameCount % PIPE_SPAWN_RATE === 0) {
+          pipes.push(new Pipe(canvas.width));
+        }
+
+        for (let i = pipes.length - 1; i >= 0; i--) {
+          let pipe = pipes[i];
+          pipe.update();
+          pipe.draw();
+
+          if (pipe.checkCollision(bird)) {
+            // Tạo vụ nổ hạt sáng rực màu đỏ khi đập cống
+            for (let k = 0; k < 20; k++)
+              particles.push(
+                new Particle(bird.x, bird.y, "#ff3333", Math.random() * 5 + 1),
+              );
+            shakeIntensity = 15; // Rung màn hình cực mạnh khi thua
+            setTimeout(triggerGameOver, 150);
+            ctx.restore();
+            return;
+          }
+
+          if (!pipe.passed && pipe.x + pipe.width < bird.x) {
+            score++;
+            pipe.passed = true;
+            shakeIntensity = 4; // Rung màn hình nhẹ tạo hiệu ứng nẩy phản hồi khi ghi điểm thành công
+
+            // Thêm hiệu ứng chớp sáng ăn điểm xung quanh chú chim
+            for (let k = 0; k < 8; k++)
+              particles.push(
+                new Particle(bird.x + 30, bird.y, "#00ff88", Math.random() * 3),
+              );
+          }
+
+          if (pipe.x + pipe.width < 0) pipes.splice(i, 1);
+        }
+
+        // HUD hiển thị tên
+        ctx.fillStyle = "rgba(22, 22, 30, 0.8)";
+        ctx.beginPath();
+        ctx.roundRect(15, 15, 130, 38, 6);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 13px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText(pName, 25, 39);
+
+        // Giao diện điểm số
+        ctx.fillStyle = "#f26f21";
+        ctx.font = "bold 26px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(score, canvas.width - 25, 45);
+
+        ctx.restore(); // Khôi phục lại góc quay màn hình (Sau khi xử lý rung canvas)
+        frameCount++;
+        animationId = requestAnimationFrame(loop);
+      }
+
+      // Tải bảng điểm lịch sử ngay khi mở trang web lên lần đầu tiên
+      updateHistoryUI();
+      ctx.fillStyle = "#0c0c12";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    </script>
+  </body>
+</html>
